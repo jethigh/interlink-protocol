@@ -1,4 +1,6 @@
-# AI Coding Templates
+![Interlink Protocol](assets/logo.svg)
+
+# Interlink Protocol
 
 Reusable project initialization templates and a universal LLM bootstrap workflow for controlled, spec-driven development with AI coding agents.
 
