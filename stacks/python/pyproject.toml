@@ -1,0 +1,61 @@
+[project]
+name = "my-project"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    # Runtime dependencies, e.g. "httpx>=0.28"
+]
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "pyright",
+    "pytest",
+]
+
+# --- Ruff ---
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",  # pycodestyle + pyflakes
+    "I",            # isort
+    "UP",           # pyupgrade
+    "B",            # flake8-bugbear
+    "SIM",          # flake8-simplify
+    "PTH",          # flake8-use-pathlib
+    "S",            # flake8-bandit
+    "BLE",          # flake8-blind-except
+    "DTZ",          # flake8-datetimez
+    "G",            # flake8-logging-format
+    "T20",          # flake8-print
+    "PLW",          # pylint warnings
+    "RUF",          # Ruff-specific rules
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"] # allow assert in tests
+"**/cli.py" = ["T201"]     # allow print() in CLI layer
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+# --- Pyright ---
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "standard" # raise to "strict" for libraries / core services
+include = ["src", "tests"]
+venvPath = "."
+venv = ".venv"
+
+# --- Pytest ---
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
