@@ -1,6 +1,6 @@
 # AI Coding Templates
 
-Reusable project initialization templates and a universal LLM bootstrap workflow for controlled, spec-driven development with AI coding agents.
+Reusable project initialization templates, a universal LLM bootstrap workflow, and a 3-agent orchestration plugin for controlled, spec-driven development with AI coding agents.
 
 ## Repository Structure
 
@@ -8,33 +8,33 @@ Reusable project initialization templates and a universal LLM bootstrap workflow
 .
 ├── README.md
 ├── prompts/
-│   └── bootstrap.md                  # Universal 4-phase LLM architecture & doc-filling prompt
+│   └── bootstrap.md                          # Universal 4-phase LLM architecture & doc-filling prompt
 ├── base/
-│   ├── AGENTS.md                     # Core always-on project rules (tool-agnostic)
-│   ├── .gitignore                    # Baseline ignores (.env*, .agents/plan.md, .venv, caches)
+│   ├── AGENTS.md                             # Core always-on project rules (tool-agnostic)
+│   ├── .gitignore                            # Baseline ignores (.env*, .venv, caches, agent scratchpads)
 │   ├── .agents/
 │   │   └── skills/
 │   │       └── sync-docs/
-│   │           └── SKILL.md          # Post-change architecture & ADR sync skill
+│   │           └── SKILL.md                  # Post-change architecture & ADR sync skill
 │   └── docs/
-│       ├── architecture.md           # System boundaries, data flows, invariants
+│       ├── architecture.md                   # System boundaries, data flows, invariants
 │       └── adr/
-│           └── 0000-template.md      # Immutable ADR template
+│           └── 0000-template.md              # Immutable ADR template
 ├── stacks/
 │   └── python/
-│       └── pyproject.toml            # uv, Ruff, Pyright, pytest baseline
+│       └── pyproject.toml                    # uv, Ruff, Pyright, pytest baseline
 └── tools/
     ├── antigravity/
     │   ├── .agents/
-    │   │   └── rules/                # Glob-scoped language/infra rules
+    │   │   └── rules/                        # Glob-scoped language/infra rules
     │   │       ├── python.md
     │   │       ├── bash.md
     │   │       └── helm.md
     │   ├── global-skills/
     │   │   └── bootstrap-project/
-    │   │       └── SKILL.md          # One-time global skill for /bootstrap-project
+    │   │       └── SKILL.md                  # One-time global skill for /bootstrap-project
     │   └── plugins/
-    │       └── galileo-dialogo/      # 3-agent plugin (Salviati, Sagredo, Simplicio)
+    │       └── galileo-dialogo/              # 3-agent plugin (Salviati, Sagredo, Simplicio)
     │           ├── plugin.json
     │           ├── agents/
     │           │   ├── salviati.md
@@ -44,16 +44,16 @@ Reusable project initialization templates and a universal LLM bootstrap workflow
     │               ├── salviati/SKILL.md
     │               ├── sagredo/SKILL.md
     │               └── simplicio/SKILL.md
-    ├── vscode-copilot/               # Planned
-    ├── cline/                        # Planned
-    └── opencode/                     # Planned
+    ├── vscode-copilot/                       # Planned
+    ├── cline/                                # Planned
+    └── opencode/                             # Planned
 ```
 
 ## Tool Support Matrix
 
 | Tool | Shared Base (`AGENTS.md` + `docs/` + `sync-docs`) | Tool Overlay | Bootstrap Workflow | Status |
 |---|---|---|---|---|
-| **Google Antigravity** | Yes | `.agents/rules/`, `global-skills/`, `plugins/galileo-dialogo/` | `prompts/bootstrap.md` or `/bootstrap-project` | Ready |
+| **Google Antigravity** | Yes | `.agents/rules/`, `global-skills/`, `galileo-dialogo` plugin | `prompts/bootstrap.md` or `/bootstrap-project` | Ready |
 | **VS Code Copilot** | Yes | Planned | `prompts/bootstrap.md` | Planned |
 | **Cline** | Yes | Planned | `prompts/bootstrap.md` (Plan mode) | Planned |
 | **OpenCode** | Yes | Planned | `prompts/bootstrap.md` (Plan agent) | Planned |
@@ -62,9 +62,9 @@ Reusable project initialization templates and a universal LLM bootstrap workflow
 
 ## One-Time Setup (Google Antigravity)
 
-Run once on your workstation to enable `/bootstrap-project` and the 3-agent `galileo-dialogo` plugin across all future workspaces without copying them into target repos.
-
 ### 1. Install the Global Bootstrap Skill
+Run once on your workstation to enable `/bootstrap-project` in any future workspace without copying prompt files into target repos:
+
 ```bash
 mkdir -p ~/.gemini/config/skills/bootstrap-project
 cp ~/AI_coding_templates/tools/antigravity/global-skills/bootstrap-project/SKILL.md \
@@ -72,10 +72,24 @@ cp ~/AI_coding_templates/tools/antigravity/global-skills/bootstrap-project/SKILL
 ```
 
 ### 2. Validate & Install the `galileo-dialogo` Plugin
+Install the 3-agent plugin (`salviati`, `sagredo`, `simplicio`) globally so it is available across all workspaces:
+
 ```bash
 agy plugin validate --strict ~/AI_coding_templates/tools/antigravity/plugins/galileo-dialogo
 agy plugin install ~/AI_coding_templates/tools/antigravity/plugins/galileo-dialogo
 ```
+
+* **Upgrading from an older version (e.g., v1.0.0):** Uninstall the previous copy first so removed files (such as `agents/galileo.md` and `skills/galileo/`) do not remain behind:
+  ```bash
+  agy plugin uninstall galileo-dialogo
+  agy plugin install ~/AI_coding_templates/tools/antigravity/plugins/galileo-dialogo
+  ```
+* **Verify installation:** Confirm the plugin and all 3 bundled agents are discovered cleanly:
+  ```bash
+  agy plugin list
+  agy agents
+  ```
+* **Manual fallback or workspace-scoped install (without `agy` CLI):** Copy the plugin folder directly to `~/.gemini/config/plugins/galileo-dialogo/` (global) or `<project>/.agents/plugins/galileo-dialogo/` (single workspace only).
 
 ### 3. Optional — Global Language Rules (Solo Projects)
 If you prefer `python.md`, `bash.md`, and `helm.md` active across all workspaces automatically, copy them once into `~/.gemini/config/rules/`:
@@ -160,16 +174,13 @@ Confirm before writing application code:
 
 ## Day-to-Day AI Development Workflow
 
-### Multi-Step Features (`galileo-dialogo` 3-Agent Loop)
-Select **Salviati** via `/agents` (or `agy --agent salviati`) for non-trivial features, refactors, or multi-file changes:
-1. **Plan:** Salviati reads `AGENTS.md`, `docs/architecture.md`, and `docs/adr/`, then writes a YAGNI-scoped plan to `.agents/plan.md`.
-2. **Approve:** Salviati pauses at a mandatory approval gate — choose **Execute all steps**, **Execute step-by-step**, **Stop (plan only)**, or **Revise**.
-3. **Implement & Audit Loop:** For each step, Salviati dispatches `sagredo` (sandboxed coding + tests + `AGENTS.md` checks) and `simplicio` (strictly read-only QA & security audit writing `.agents/audit.md`), remediating rejections automatically (max 2 cycles before escalating to you).
-4. **Review & Sync Docs:** Inspect `git diff`. If Salviati flags structural or architectural changes, explicitly approve running `sync-docs` (`/sync-docs` or `.agents/skills/sync-docs/SKILL.md`).
-
-### Small Tasks & Standalone Audits
-* **Ad-hoc fixes (≤3 files, no public contract change):** Select `sagredo` directly — it implements, verifies against `AGENTS.md`, and runs a `simplicio` audit pass.
-* **Standalone code/diff review:** Select `simplicio` directly — strictly read-only inspection against `AGENTS.md`, `docs/architecture.md`, and accepted ADRs.
+* **Structured feature / refactor (`galileo-dialogo`):**
+  1. Select **Salviati** (`/agents` → `salviati` or `/salviati`) to research the codebase and write `.agents/plan.md`.
+  2. Review the plan at the mandatory approval gate and choose **Execute all steps**, **Execute step-by-step**, **Stop (plan only)**, or **Revise**.
+  3. Once approved, Salviati orchestrates **Sagredo** (implementation + `AGENTS.md` verification) and **Simplicio** (read-only QA/security audit) per step until `STATUS: APPROVED`.
+* **Small ad-hoc fixes:** Select **Sagredo** directly (for changes ≤3 files that do not alter public interfaces or schemas); Sagredo implements, verifies, and runs a Simplicio audit.
+* **Standalone code/security review:** Select **Simplicio** directly to audit the current working tree or `git diff` into `.agents/audit.md`.
+* **After structural changes (Strict Control):** Review `git diff`, then approve running the `sync-docs` skill (`/sync-docs` or `.agents/skills/sync-docs/SKILL.md`) to update `docs/architecture.md` and draft any needed ADRs.
 * **Earned gotchas only:** Add rules under `Gotchas / Non-obvious rules` in `AGENTS.md` only after an agent makes the same mistake twice.
 
 ---
@@ -188,8 +199,8 @@ Markdown rules are soft guardrails. Configure these hard guardrails once in **An
 
 ## Core Operating Principles
 
+* **YAGNI by default:** Build the simplest solution that meets current requirements and architectural invariants; never skip type safety, validation, error handling, or edge-case tests in the name of simplicity.
 * **Rules vs. Skills:** Standing invariants go in `AGENTS.md` or `.agents/rules/*.md`. Repeatable multi-step procedures go in `SKILL.md`.
-* **YAGNI across planning, coding, and audit:** Build only what current requirements demand without speculative abstractions, while never compromising type safety, validation, error handling, or edge-case tests.
 * **No linter duplication:** Never repeat formatting, import order, or static-analysis rules in Markdown if linters/typecheckers already enforce them.
 * **Immutable ADRs:** Never edit the body of an accepted ADR; create a new ADR and update only the old ADR's `Status:` line to `Superseded by [NNNN](...)`.
 * **Deterministic enforcement:** Run the exact verification commands from `AGENTS.md` in pre-commit hooks and CI so quality does not depend solely on prompt compliance.
