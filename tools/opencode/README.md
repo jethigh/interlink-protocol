@@ -9,7 +9,7 @@ tools/opencode/
 ├── README.md                                 # This guide (do not copy into target projects)
 ├── .opencode/
 │   ├── agents/                               # V2 agents (`description`, `mode`, `permissions`)
-│   │   ├── salviati.md                       # mode: primary (edit plan/audit only, shell: deny)
+│   │   ├── salviati.md                       # mode: primary (plan/audit + approved docs/templates, shell: deny)
 │   │   ├── sagredo.md                        # mode: all (edit blocked on plan/audit, shell inherited)
 │   │   └── simplicio.md                      # mode: all (edit: deny, subagent: deny, shell inherited)
 │   └── skills/                               # On-demand language/infra skills (`opencode/slash: false`)
@@ -80,11 +80,11 @@ After copying `base/` and `stacks/<lang>/` (see root [README.md](../../README.md
 
 | Task | How to Trigger | Behavior |
 |---|---|---|
-| **Bootstrap a new project** | `/bootstrap-project` + 5–10 lines about your project | Manual-only (`opencode/autoinvoke: false`, `opencode/slash: true`). Runs the 4-phase interview and populates docs/configs without writing app code. |
+| **Bootstrap a new project** | Run on **`salviati`** via `/bootstrap-project` (or `Ctrl+P` → Skills) + 5–10 lines | Manual-only (`opencode/autoinvoke: false`, `opencode/slash: true`). Salviati runs the 4-phase interview and directly populates approved docs/templates without writing app code. |
 | **Multi-step feature / refactor** | Switch primary agent to **`salviati`** (`Tab` or `/agents`) | Writes `.agents/plan.md` and stops its turn for approval, then dispatches background `sagredo` and `simplicio` subagents per step. |
 | **Small fix (≤3 files)** | Switch to **`sagredo`** (`Tab` or `/agents`) | Implements code + tests, loads matching `*-guidelines` skills, runs `AGENTS.md` checks, and invokes `simplicio`. |
 | **Standalone audit / review** | Switch to **`simplicio`** (`Tab` or `/agents`) | Strictly read-only (`edit: deny`, `subagent: deny`). Runs verification commands and returns `STATUS: APPROVED` or `STATUS: REJECTED`. |
-| **Sync architecture & ADRs** | `/sync-docs` (after reviewing `git diff`) | Loaded natively from `.agents/skills/sync-docs/SKILL.md`. Updates `docs/architecture.md` and drafts ADRs only for structural changes or real trade-offs. |
+| **Sync architecture & ADRs** | Run on **`salviati`** via `/sync-docs` (after reviewing `git diff`) | Loaded natively from `.agents/skills/sync-docs/SKILL.md`. Salviati updates `docs/architecture.md` and creates ADRs only for structural changes or real trade-offs. |
 | **Python / Bash / Helm rules** | Automatic via `skill` tool (or say *"load skill python-guidelines"*) | Hidden from `/` menu (`opencode/slash: false`), loaded on demand when editing matching files. |
 
 ### How the `salviati` Loop Works in OpenCode V2
@@ -110,7 +110,7 @@ After copying `base/` and `stacks/<lang>/` (see root [README.md](../../README.md
 1. **Never mix V1 and V2 schemas:** All agents here use V2's ordered `permissions` array (`action`, `resource`, `effect` — last matching rule wins) with V2 action names (`edit`, `shell`, `subagent`, `read`, `skill`). Do not copy legacy V1 `permission` objects (`bash`, `task`) into V2 configs.
 2. **Hard-denied secrets & read-only boundaries:**
    - All three agents (`salviati`, `sagredo`, `simplicio`) deny `read` on `**/.env` and `**/.env.*` (allowing only `**/.env.example`) — `effect: deny` survives even `--auto` mode.
-   - `salviati` denies `shell` (`*`) and restricts `edit` strictly to `.agents/plan.md` and `.agents/audit.md`.
+   - `salviati` denies `shell` (`*`) and denies `edit` on all application code/tests; `edit` is allowed only on `.agents/plan.md`, `.agents/audit.md`, `AGENTS.md`, `docs/architecture.md`, and `docs/adr/*.md` (with `docs/adr/0000-template.md` explicitly denied and `pyproject.toml` gated by `ask`).
    - `simplicio` denies all `edit` (`*`) and all `subagent` (`*`).
 3. **Shell inheritance:** `sagredo` and `simplicio` intentionally omit a `shell` rule so they inherit OpenCode's default (`allow`) or whatever `shell` rules you set in your personal `~/.config/opencode/opencode.json(c)`. If you work on untrusted repositories, add `{ "action": "shell", "resource": "*", "effect": "ask" }` to your global config.
 4. **Verify after OpenCode upgrades:** Confirm `simplicio` is blocked from editing files and `.env` reads are denied whenever you upgrade OpenCode.

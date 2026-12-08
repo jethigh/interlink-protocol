@@ -81,7 +81,7 @@ cp ~/AI_coding_templates/tools/vscode-copilot/.github/agents/*.agent.md \
 | Task | How to Trigger | Behavior |
 |---|---|---|
 | **Bootstrap a new project** | Type `/bootstrap-project` + 5–10 lines about your project | Manual-only (`disable-model-invocation: true`). Runs the 4-phase interview and populates docs/configs without writing app code. |
-| **Multi-step feature / refactor** | Select **`salviati`** in the Chat Agent dropdown | Writes `.agents/plan.md` and ends its turn so you can review/edit the plan before replying with an execution mode. |
+| **Multi-step feature / refactor** | Select **`salviati`** in the Chat Agent dropdown | Writes `.agents/plan.md`, ends its turn for approval, authors approved bootstrap/architecture docs directly, and orchestrates `sagredo` + `simplicio` for code steps. |
 | **Small fix (≤3 files)** | Select **`sagredo`** in the Chat Agent dropdown | Implements code + tests, runs `AGENTS.md` checks, invokes `simplicio`, and writes `.agents/audit.md`. |
 | **Standalone audit / review** | Select **`simplicio`** in the Chat Agent dropdown | Strictly read-only (`tools: ['read', 'search', 'execute', 'web']`, no `edit`). Returns `STATUS: APPROVED` or `STATUS: REJECTED`. |
 | **Sync architecture & ADRs** | Type `/sync-docs` (after reviewing `git diff`) | Inspects `git diff`; skips routine edits, otherwise updates `docs/architecture.md` and creates a new ADR in `docs/adr/`. |

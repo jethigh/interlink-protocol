@@ -2,7 +2,7 @@
 name: bootstrap-project
 description: Run a structured 4-phase architecture interview and populate project template files (AGENTS.md, docs/architecture.md, stack configs, and initial ADRs) before writing application code. Invoke explicitly via /bootstrap-project when initializing a project.
 metadata:
-  opencode/autoinvoke: false
+  opencode/autoinvoke: true
   opencode/slash: true
 ---
 

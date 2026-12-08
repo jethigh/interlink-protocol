@@ -16,7 +16,7 @@ tools/antigravity/
 │   └── bootstrap-project/
 │       └── SKILL.md                          # Global /bootstrap-project skill
 └── plugins/
-    └── galileo-dialogo/                      # 3-agent plugin v2.0.0 (Salviati, Sagredo, Simplicio)
+    └── galileo-dialogo/                      # 3-agent plugin v2.1.0 (Salviati, Sagredo, Simplicio)
         ├── plugin.json
         ├── agents/{salviati,sagredo,simplicio}.md
         └── skills/{salviati,sagredo,simplicio}/SKILL.md
@@ -91,7 +91,7 @@ cp ~/AI_coding_templates/tools/antigravity/.agents/rules/python.md \
 | Task | How to Trigger | Behavior |
 |---|---|---|
 | **Bootstrap a new project** | `/bootstrap-project` + 5–10 lines about your idea | Runs the 4-phase interview, populates `AGENTS.md`, `docs/architecture.md`, stack configs, and initial ADRs without writing app code. |
-| **Multi-step feature / refactor** | `/agents` → select `salviati`, `agy --agent salviati`, or `/salviati <task>` | Writes `.agents/plan.md`, pauses at `ask_question` gate, then orchestrates `sagredo` + `simplicio` per step. |
+| **Multi-step feature / refactor** | `/agents` → select `salviati`, `agy --agent salviati`, or `/salviati <task>` | Writes `.agents/plan.md`, pauses at `ask_question` gate, authors approved bootstrap/architecture docs directly, and orchestrates `sagredo` + `simplicio` for code steps. |
 | **Small fix (≤3 files)** | `/agents` → select `sagredo`, `agy --agent sagredo`, or `/sagredo <task>` | Implements code + tests, runs `AGENTS.md` verification commands, and runs `simplicio` audit loop. |
 | **Standalone audit / review** | `/agents` → select `simplicio`, `agy --agent simplicio`, or `/simplicio <scope>` | Strictly read-only on source code; runs checks independently and writes verdict to `.agents/audit.md`. |
 | **Sync architecture & ADRs** | `/sync-docs` (after reviewing `git diff`) | Runs Skip Gate; updates `docs/architecture.md` and creates `docs/adr/NNNN-*.md` only for structural changes or real trade-offs. |

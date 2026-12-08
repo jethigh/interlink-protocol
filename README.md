@@ -1,6 +1,4 @@
-![Interlink Protocol](assets/logo.svg)
-
-# Interlink Protocol
+# AI Coding Templates
 
 Reusable project initialization templates, a universal 4-phase LLM bootstrap workflow, and a 3-agent development loop (**Salviati → Sagredo → Simplicio**) for controlled, spec-driven development with AI coding tools.
 
@@ -116,7 +114,7 @@ All supported environments share the same roles, scratchpad contracts (`.agents/
 | Situation | Role / Skill | What It Does |
 |---|---|---|
 | **Initialize a new project** | `bootstrap-project` skill | Runs the 4-phase architecture interview and populates `AGENTS.md`, `docs/architecture.md`, stack configs, and initial ADRs without writing app code. |
-| **Multi-step feature, refactor, >3 files, or contract change** | `salviati` agent | Reads `AGENTS.md` and `docs/`, writes a YAGNI plan to `.agents/plan.md`, **stops for your approval**, then orchestrates `sagredo` + `simplicio` step by step. |
+| **Multi-step feature, refactor, >3 files, or contract change** | `salviati` agent | Reads `AGENTS.md` and `docs/`, writes a YAGNI plan to `.agents/plan.md`, **stops for your approval**, authors approved bootstrap/architecture docs directly, and orchestrates `sagredo` + `simplicio` for code steps. |
 | **Small fix / ad-hoc task (≤3 files, no public contract change)** | `sagredo` agent | Implements typed code and unit/regression tests, runs `AGENTS.md` verification commands, and runs a `simplicio` audit loop (max 2 cycles). |
 | **Standalone code or security audit** | `simplicio` agent | Strictly read-only. Verifies code/diff against `.agents/plan.md`, `AGENTS.md`, `docs/architecture.md`, and ADRs; returns `STATUS: APPROVED` or `STATUS: REJECTED`. |
 | **After approving a diff with structural / ADR changes** | `sync-docs` skill | Inspects `git diff`; skips routine changes (Skip Gate), otherwise updates `docs/architecture.md` (<150 lines) and drafts a new ADR in `docs/adr/`. |

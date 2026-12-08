@@ -2,6 +2,6 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "galileo-dialogo",
   "displayName": "Galileo Dialogo",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Three-agent architecture, implementation, and security audit workflow (Salviati, Sagredo, Simplicio) with plan approval gates and YAGNI guardrails."
 }
