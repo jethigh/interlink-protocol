@@ -1,4 +1,6 @@
-# AI Coding Templates
+![Interlink Protocol](assets/logo.svg)
+
+# Interlink Protocol
 
 Reusable project initialization templates, a universal 4-phase LLM bootstrap workflow, and a 3-agent development loop (**Salviati → Sagredo → Simplicio**) for controlled, spec-driven development with AI coding tools.
 
